@@ -109,8 +109,20 @@ footer{margin-top:26px;font-size:12.5px;color:var(--faint);text-align:center}
 <div class="chg up" data-field="chg">+1,19% <span style="font-weight:500;color:var(--faint)">(đóng cửa 27/11)</span></div>
 <div class="meta" data-field="meta">Ảnh chụp đóng cửa phiên 27/11. Đang chờ giá live…<br>Nguồn miễn phí thường trễ khoảng 15 phút.</div>
 </article>
+<article class="price" id="card-gold">
+<div class="name"><span>Vàng</span><span class="sym">XAU / USD · giao ngay</span></div>
+<div class="val" data-field="price">≈ 3.640 USD/oz</div>
+<div class="chg" data-field="chg">—</div>
+<div class="meta" data-field="meta">Ảnh chụp đóng cửa 27/11: vàng kỳ hạn tháng 12 khoảng 3.639,60 USD/oz. Đang chờ giá live…<br>Nguồn miễn phí thường trễ khoảng 15 phút.</div>
+</article>
+<article class="price" id="card-silver">
+<div class="name"><span>Bạc</span><span class="sym">XAG / USD · giao ngay</span></div>
+<div class="val" data-field="price">≈ 45,5 USD/oz</div>
+<div class="chg" data-field="chg">—</div>
+<div class="meta" data-field="meta">Ảnh chụp gần nhất cuối tuần 27/11. Đang chờ giá live…<br>Nguồn miễn phí thường trễ khoảng 15 phút.</div>
+</article>
 </section>
-<p class="fineprint">Cách đọc: khi lấy được giá live, mỗi ô sẽ ghi rõ <b>nguồn</b> và <b>giờ cập nhật</b>. Nếu ghi “ảnh chụp đóng cửa 27/11” thì đó <b>không phải</b> giá live. Bitcoin tự làm mới mỗi 20 giây; chứng khoán Mỹ mỗi 60 giây (ngoài giờ giao dịch Mỹ, giá đứng ở mức đóng cửa gần nhất). Đây là thông tin thị trường, không phải lời khuyên đầu tư.</p>
+<p class="fineprint">Cách đọc: khi lấy được giá live, mỗi ô sẽ ghi rõ <b>nguồn</b> và <b>giờ cập nhật</b>. Nếu ghi “ảnh chụp đóng cửa 27/11” thì đó <b>không phải</b> giá live. Bitcoin tự làm mới mỗi 20 giây; chứng khoán Mỹ và vàng/bạc mỗi 60 giây (ngoài giờ giao dịch Mỹ, giá đứng ở mức đóng cửa gần nhất). Đây là thông tin thị trường, không phải lời khuyên đầu tư.</p>
 
 <div class="grid">
 <section class="card wide featured">
@@ -243,7 +255,7 @@ footer{margin-top:26px;font-size:12.5px;color:var(--faint);text-align:center}
 
 </div>
 </main>
-<p class="bottom-note">Giá Bitcoin, S&amp;P 500, Nasdaq và Dow Jones tự cập nhật khi có mạng — kèm tổng hợp tin sáng Chủ Nhật 29/11: doanh số Black Friday trực tuyến Mỹ đạt 13,1 tỷ USD, vượt dự báo; Bitcoin quanh 59.236 USD với ETF rút kỷ lục 5,78 tỷ USD trong tháng 11; và OPEC+ họp tối nay chốt khung sản lượng 2027.</p>
+<p class="bottom-note">Giá Bitcoin, S&amp;P 500, Nasdaq, Dow Jones, vàng và bạc tự cập nhật khi có mạng — kèm tổng hợp tin sáng Chủ Nhật 29/11: doanh số Black Friday trực tuyến Mỹ đạt 13,1 tỷ USD, vượt dự báo; Bitcoin quanh 59.236 USD với ETF rút kỷ lục 5,78 tỷ USD trong tháng 11; và OPEC+ họp tối nay chốt khung sản lượng 2027.</p>
 <footer>Tổng hợp tin — phần tin tổng hợp đến sáng Chủ Nhật 29/11/2026 (giờ Việt Nam). Giá live lấy trực tiếp từ Binance (BTC) và Stooq/Yahoo Finance (chỉ số Mỹ, miễn phí nên có thể trễ ~15 phút) ngay trong trình duyệt của người xem.</footer>
 </div>
 
@@ -343,14 +355,32 @@ var INDICES=[
  {id:"card-nasdaq",name:"Nasdaq",yahoo:"^IXIC",stooq:"^ndq",etf:"QQQ"},
  {id:"card-dow",name:"Dow Jones",yahoo:"^DJI",stooq:"^dji",etf:"DIA"}
 ];
+var METALS=[
+ {id:"card-gold",name:"Vàng",yahoo:"GC=F",stooq:"xauusd"},
+ {id:"card-silver",name:"Bạc",yahoo:"SI=F",stooq:"xagusd"}
+];
+function loadMetal(cfg){
+ var attempts=[
+  function(){return loadStooq(cfg.stooq);},
+  function(){return loadYahoo(cfg.yahoo,cfg.name);}
+ ];
+ var p=Promise.reject(new Error("start"));
+ attempts.forEach(function(fn){p=p.catch(fn);});
+ return p.then(function(res){
+  state.idx++;
+  setCard(cfg.id,fmt(res.price,2),res.pct,res.meta);
+ }).catch(function(){/* giữ nguyên ảnh chụp đã ghi sẵn trong thẻ */});
+}
+function refreshMetals(){return Promise.all(METALS.map(loadMetal)).then(status).catch(status);}
 function refreshBTC(){return loadBTC().then(status).catch(status);}
 function refreshIndices(){state.idx=0;return Promise.all(INDICES.map(loadIndex)).then(status).catch(status);}
-function refreshAll(){return Promise.all([refreshBTC(),refreshIndices()]);}
+function refreshAll(){return Promise.all([refreshBTC(),refreshIndices(),refreshMetals()]);}
 var BTC_MS=20000,nextAt=Date.now()+BTC_MS;
 $("refreshbtn").addEventListener("click",function(){refreshAll();nextAt=Date.now()+BTC_MS;});
 refreshAll();
 setInterval(function(){refreshBTC();nextAt=Date.now()+BTC_MS;},BTC_MS);
 setInterval(refreshIndices,60000);
+setInterval(refreshMetals,60000);
 setInterval(function(){
  var s=Math.max(0,Math.round((nextAt-Date.now())/1000));
  $("nextupdate").textContent="Tự làm mới sau: "+s+" giây";
