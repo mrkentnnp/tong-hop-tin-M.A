@@ -1,0 +1,421 @@
+<!doctype html>
+<!--
+  TỔNG HỢP TIN — BẢN LIVE (1 file duy nhất, tên trên GitHub: index.html)
+  Giá live cần có mạng khi mở trang: BTC lấy từ Binance, chỉ số Mỹ lấy từ Stooq/Yahoo (miễn phí, có thể trễ ~15 phút).
+  Mở offline vẫn đọc được phần tin và giá ảnh chụp đóng cửa phiên 4/12/2026 (thị trường Mỹ nghỉ cuối tuần).
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Tổng hợp tin</title>
+<style>
+:root{--bg:#f6f3ec;--surface:#fffdf8;--surface2:#efe9db;--ink:#1d2733;--soft:#4c5a68;--faint:#7c8a97;--line:#ddd5c3;--accent:#b4551f;--accent-soft:#f7e3d3;--teal:#14635d;--teal-soft:#dcebe7;--up:#177245;--down:#b3372e;--warn-bg:#fdf0dc;--warn-line:#e3b96a;--warn-ink:#6d4a08;--radius:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#131a21;--surface:#1c262f;--surface2:#232f3a;--ink:#eef2f4;--soft:#b3c0ca;--faint:#8696a2;--line:#33424e;--accent:#e08a4c;--accent-soft:#3a2a1c;--teal:#4db3a8;--teal-soft:#1e3533;--up:#4cc984;--down:#e87a70;--warn-bg:#35290f;--warn-line:#8a6a25;--warn-ink:#f0cd82}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 18px 56px}
+.dateline{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,5.4vw,46px);line-height:1.12;margin:8px 0 10px}
+.navmenu{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.navmenu a{font-family:Georgia,"Times New Roman",serif;font-size:17px;font-weight:700;letter-spacing:.04em;text-decoration:none;color:var(--soft);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 22px;transition:all .15s ease}
+.navmenu a:hover{border-color:var(--accent);color:var(--accent)}
+.navmenu a.active{color:#fff;background:linear-gradient(135deg,#b4551f,#d97b2e);border-color:#b4551f;box-shadow:0 4px 14px rgba(180,85,31,.35)}
+.navmenu a.teal.active{background:linear-gradient(135deg,#14635d,#2a8a7f);border-color:#14635d;box-shadow:0 4px 14px rgba(20,99,93,.35)}
+.bottom-note{color:var(--faint);font-size:13.5px;line-height:1.55;max-width:72ch;margin:22px auto 0;text-align:center;border-top:1px solid var(--line);padding-top:16px}
+.livebar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--up);display:inline-block;margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}
+.dot.err{background:var(--down);animation:none}.dot.wait{background:#d98a2b;animation:none}
+button.refresh{margin-left:auto;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:13.5px}
+button.refresh:active{transform:scale(.97)}
+.prices{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+@media(max-width:860px){.prices{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.prices{grid-template-columns:1fr}}
+.price{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.price .name{font-size:13px;font-weight:700;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.price .sym{color:var(--faint);font-weight:600;font-size:12px}
+.price .val{font-size:clamp(24px,3.4vw,30px);font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}
+.price .chg{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.price .meta{font-size:12.5px;color:var(--faint);margin-top:8px;line-height:1.5}
+.up{color:var(--up)}.down{color:var(--down)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.grid .wide{grid-column:1/-1}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.card.featured{border:2px solid var(--accent);box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.card.featured h2{font-size:26px}
+.card.featured .news .h{font-size:16.5px}
+.card.featured .news li{padding:14px 0}
+.card h2{font-family:Georgia,serif;font-size:21px;margin:0 0 4px;font-weight:600}
+.card h2 .tag{font-family:system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal);white-space:nowrap;vertical-align:middle}
+.card h2 .tag.hot{background:var(--accent-soft);color:var(--accent)}
+.card .sub{color:var(--faint);font-size:13.5px;margin:0 0 14px}.card p{margin:0 0 10px}.card p:last-child{margin-bottom:0}
+.small{font-size:14px;color:var(--soft)}.fineprint{font-size:12.5px;color:var(--faint);margin-top:12px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}.kv:last-child{border-bottom:none}.kv .k{color:var(--soft);font-weight:700}.kv .v{font-weight:400;font-variant-numeric:tabular-nums;text-align:right}
+.alert{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--radius);padding:20px 22px}.alert h2{font-family:Georgia,serif;font-size:21px;margin:0 0 6px;color:var(--warn-ink)}.alert p{margin:0 0 10px}.alert .nums{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0;font-size:14px}.alert .nums b{font-size:19px}
+.news{list-style:none;margin:0;padding:0}.news li{padding:12px 0;border-bottom:1px solid var(--line)}.news li:first-child{padding-top:2px}.news li:last-child{border-bottom:none;padding-bottom:0}.news .h{font-weight:700;font-size:15.5px;margin-bottom:2px}.news p{margin:0;font-size:14.5px;color:var(--soft)}
+.ahead{list-style:none;margin:0;padding:0}.ahead li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.ahead li:last-child{border-bottom:none}.ahead .when{flex:0 0 86px;font-weight:800;font-size:13.5px;color:var(--accent);padding-top:2px}.ahead .what{font-size:15px}.ahead .what span{display:block;color:var(--soft);font-size:14px}
+.meter{margin-top:14px}.meter .track{height:10px;border-radius:999px;background:linear-gradient(90deg,#b3372e,#d98a2b 45%,#4d9e57);position:relative}.meter .pin{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--surface);border:3px solid var(--ink);transform:translate(-50%,-50%)}.meter .labels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:6px}
+footer{margin-top:26px;font-size:12.5px;color:var(--faint);text-align:center}
+
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.pager button{font:inherit;font-size:14px;font-weight:700;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager span{font-size:14px;color:var(--faint)}
+.dateline a{color:inherit;text-decoration:none}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<header>
+<div class="dateline" id="dateline"><a href="/" id="dateline-link">Chủ Nhật 6/12/2026</a></div>
+<h1>Tổng hợp tin</h1>
+<nav class="navmenu" aria-label="Chuyên mục">
+<a href="/" class="active">Tổng hợp</a>
+<a href="/thoi-su.html" class="teal">Thời sự</a>
+</nav>
+<div class="livebar" role="status">
+<span><span class="dot wait" id="livedot"></span><b id="livestatus">Đang kết nối lấy giá…</b></span>
+<span id="lastupdate">Lần cập nhật giá: —</span>
+<span id="nextupdate"></span>
+<button class="refresh" id="refreshbtn" type="button">↻ Cập nhật ngay</button>
+</div>
+</header>
+
+<main>
+<section class="prices" aria-label="Giá trực tiếp">
+<article class="price" id="card-btc">
+<div class="name"><span>Bitcoin</span><span class="sym">BTC / USDT · Binance</span></div>
+<div class="val" data-field="price">≈ 43.200 USD</div>
+<div class="chg" data-field="chg">—</div>
+<div class="meta" data-field="meta">Ảnh chụp sáng Chủ Nhật 6/12: quanh 43.168 USD (00:10 UTC, Finnhub/Binance), giảm khoảng 3,7% so với mức mở ngày — cuối tuần giá từng rơi về quanh 40.900–41.400 USD trong ngày thứ Bảy (Reuters ghi 41.400 USD lúc 13:05 GMT ngày 5/12).<br>Đang chờ giá live…</div>
+</article>
+<article class="price" id="card-spx">
+<div class="name"><span>S&amp;P 500</span><span class="sym">^SPX · dự phòng SPY</span></div>
+<div class="val" data-field="price">7.297,07</div>
+<div class="chg down" data-field="chg">−1,47% <span style="font-weight:500;color:var(--faint)">(đóng cửa 4/12)</span></div>
+<div class="meta" data-field="meta">Ảnh chụp đóng cửa phiên 4/12. Thị trường Mỹ nghỉ cuối tuần, mở lại tối thứ Hai 7/12 giờ Việt Nam. Đang chờ giá live…<br>Nguồn miễn phí thường trễ khoảng 15 phút.</div>
+</article>
+<article class="price" id="card-nasdaq">
+<div class="name"><span>Nasdaq</span><span class="sym">^IXIC · dự phòng QQQ</span></div>
+<div class="val" data-field="price">24.186,78</div>
+<div class="chg down" data-field="chg">−2,37% <span style="font-weight:500;color:var(--faint)">(đóng cửa 4/12)</span></div>
+<div class="meta" data-field="meta">Ảnh chụp đóng cửa phiên 4/12. Thị trường Mỹ nghỉ cuối tuần, mở lại tối thứ Hai 7/12 giờ Việt Nam. Đang chờ giá live…<br>Nguồn miễn phí thường trễ khoảng 15 phút.</div>
+</article>
+<article class="price" id="card-dow">
+<div class="name"><span>Dow Jones</span><span class="sym">^DJI · dự phòng DIA</span></div>
+<div class="val" data-field="price">50.760,79</div>
+<div class="chg down" data-field="chg">−0,77% <span style="font-weight:500;color:var(--faint)">(đóng cửa 4/12)</span></div>
+<div class="meta" data-field="meta">Ảnh chụp đóng cửa phiên 4/12. Thị trường Mỹ nghỉ cuối tuần, mở lại tối thứ Hai 7/12 giờ Việt Nam. Đang chờ giá live…<br>Nguồn miễn phí thường trễ khoảng 15 phút.</div>
+</article>
+<article class="price" id="card-gold">
+<div class="name"><span>Vàng</span><span class="sym">XAU / USD · giao ngay</span></div>
+<div class="val" data-field="price">≈ 3.795 USD/oz</div>
+<div class="chg" data-field="chg">—</div>
+<div class="meta" data-field="meta">Ảnh chụp cuối tuần: vàng giao ngay quanh 3.782–3.795 USD/oz ngày 5/12 (Kitco 3.794,10 USD/oz), tăng khoảng 3,5% trong tuần; vàng Comex đóng cửa phiên 4/12 ở 3.820,10 USD/oz, tuần tăng thứ hai liên tiếp (các bảng cắt giờ khác nhau). Đang chờ giá live…<br>Nguồn miễn phí thường trễ khoảng 15 phút.</div>
+</article>
+<article class="price" id="card-silver">
+<div class="name"><span>Bạc</span><span class="sym">XAG / USD · giao ngay</span></div>
+<div class="val" data-field="price">≈ 46,3 USD/oz</div>
+<div class="chg" data-field="chg">—</div>
+<div class="meta" data-field="meta">Ảnh chụp cuối tuần: bạc giao ngay quanh 46,24–46,35 USD/oz ngày 5/12 tùy bảng cắt giờ, tăng hơn 6% trong tuần, đi cùng chiều với vàng. Đang chờ giá live…<br>Nguồn miễn phí thường trễ khoảng 15 phút.</div>
+</article>
+</section>
+<p class="fineprint">Cách đọc: khi lấy được giá live, mỗi ô sẽ ghi rõ <b>nguồn</b> và <b>giờ cập nhật</b>. Nếu ghi “ảnh chụp đóng cửa 4/12” thì đó <b>không phải</b> giá live. Bitcoin tự làm mới mỗi 20 giây; chứng khoán Mỹ và vàng/bạc mỗi 60 giây (ngoài giờ giao dịch Mỹ, giá đứng ở mức đóng cửa gần nhất). Đây là thông tin thị trường, không phải lời khuyên đầu tư.</p>
+
+<div class="grid">
+<section class="card wide featured">
+<h2>Tin đáng chú ý sáng 6/12 <span class="tag hot">Nổi bật</span></h2>
+<p class="sub">Những diễn biến lớn đang mở, chưa có hồi kết — tổng hợp đến sáng 6/12/2026.</p>
+<ul class="news">
+<li><div class="h">Tuần quyết định của Fed bắt đầu: thị trường định giá gần như chắc chắn tăng lãi suất 0,25 điểm ngày 9/12, CPI công bố ngay ngày hôm sau</div><p>Sau báo cáo việc làm tháng 11 yếu hơn kỳ vọng (giảm 6.000 việc làm, thất nghiệp 4,0% — đã đưa tin sáng qua), giới đầu tư bước vào tuần họp cuối cùng của năm 2026 của Cục Dự trữ Liên bang Mỹ (Fed) với kỳ vọng gần như không đổi: tăng lãi suất 0,25 điểm tại cuộc họp ngày 8–9/12. Các mốc chụp FedWatch cuối tuần ghi nhận xác suất tăng 0,25 điểm quanh 91–97% tùy thời điểm chụp (CME ngày 4/12 sau báo cáo việc làm: 94,6%; một số bảng khác ghi 91,5% và 95,6%), phần còn lại chủ yếu dồn vào khả năng tăng 0,50 điểm — bản tin ghi cả khoảng, không chốt một con số. Nếu tăng 0,25 điểm, lãi suất điều hành lên 4,00–4,25% (hiện 3,75–4,00%). Quyết định kèm dự báo kinh tế và biểu đồ “dot plot” mới sẽ công bố lúc 14:00 ngày 9/12 giờ Mỹ, tức rạng sáng 10/12 giờ Việt Nam; chỉ số giá tiêu dùng (CPI) tháng 11 công bố ngày 10/12, ngay sau quyết định một ngày. Điểm thị trường theo dõi nhất tuần này không còn là tăng hay không, mà là tín hiệu cho tháng 1/2027 trong biểu đồ dự báo và phát biểu sau quyết định. Chi tiết ở thẻ Fed bên dưới.</p></li>
+<li><div class="h">Bitcoin cuối tuần từng rơi về quanh 40.900 USD, sáng nay quanh 43.200 USD; ETF rút thêm 535,7 triệu USD phiên 4/12, hai phiên rút 1,25 tỷ USD</div><p>Đà bán tháo vì lo ngại mã hóa hậu lượng tử chưa dừng lại trong cuối tuần: ngày thứ Bảy 5/12, Bitcoin có lúc rơi về quanh 40.900 USD — mức thấp nhất kể từ tháng 1/2024 theo một số bảng giá — với mốc Reuters ghi nhận 41.400 USD lúc 13:05 GMT (20:05 giờ Việt Nam), giảm 13,8% so với 24 giờ trước; đến sáng nay, giá quanh 43.168 USD lúc 00:10 UTC theo Finnhub/Binance, thấp ngày 40.833 USD — các bảng cắt giờ khác nhau nên bản tin ghi rõ từng mốc thay vì chốt một giá đóng cửa duy nhất cho thị trường giao dịch 24/7. Tính chung tuần, Bitcoin giảm khoảng 25%, sau khi lần lượt thủng mốc 50.000 USD ngày 4/12 và 45.000 USD rạng sáng 5/12. Số liệu ETF Bitcoin giao ngay tại Mỹ phiên 4/12 nay đã hoàn tất: rút ròng 535,7 triệu USD (Farside), trong đó riêng quỹ IBIT của BlackRock rút 528,4 triệu USD — cộng với 715,6 triệu USD rút ra phiên 3/12, hai phiên cuối tuần rút tổng cộng khoảng 1,25 tỷ USD, cả tuần rút khoảng 1,80 tỷ USD. Vẫn chưa có bằng chứng công khai nào cho thấy mã hóa của Bitcoin đã bị phá vỡ.</p></li>
+<li><div class="h">Vàng thế giới áp sát 3.800 USD/oz, tăng tuần thứ hai liên tiếp; vàng SJC sáng nay tăng 2,5 triệu đồng/lượng lên 134–138 triệu đồng/lượng</div><p>Trong lúc chứng khoán Mỹ và crypto cùng đỏ lửa cuối tuần, vàng tiếp tục là kênh trú ẩn được chọn: giá giao ngay ngày 5/12 quanh 3.782–3.795 USD/oz tùy bảng cắt giờ (Kitco ghi 3.794,10 USD/oz), tăng khoảng 3,5% trong tuần, còn vàng Comex đóng cửa phiên 4/12 ở 3.820,10 USD/oz, tăng 1,3% trong phiên và khoảng 4,13% trong tuần — tuần tăng thứ hai liên tiếp; bạc giao ngay quanh 46,24–46,35 USD/oz, tăng hơn 6% trong tuần. Tại Việt Nam, sáng nay 6/12 vàng miếng SJC niêm yết 134,0–138,0 triệu đồng/lượng (mua–bán, bảng giá SJC 5:00), tăng 2,5 triệu đồng/lượng ở cả hai chiều so với sáng qua (131,5–135,5 triệu đồng/lượng); vàng nhẫn SJC ở mức 133,8–137,8 triệu đồng/lượng. Chứng khoán Việt Nam nghỉ cuối tuần, đóng cửa phiên gần nhất 4/12 ở 1.659,55 điểm. Chi tiết ở các thẻ bên dưới.</p></li>
+<li><div class="h">Phố Wall khép lại tuần đầu tháng 12 trong sắc đỏ, mở lại tối thứ Hai; dầu Brent giảm khoảng 4% trong tuần xuống 91,63 USD/thùng</div><p>Thị trường chứng khoán Mỹ nghỉ cuối tuần sau phiên thứ Sáu 4/12 đỏ lửa (Dow −0,77% xuống 50.760,79, S&amp;P 500 −1,47% xuống 7.297,07, Nasdaq −2,37% xuống 24.186,78) vì lo ngại doanh thu OpenAI chững lại và tin Nvidia có thể chậm nộp báo cáo quý, trong lúc Anthropic ngược dòng lập đỉnh đóng cửa 126,00 USD — các con số này đã đưa tin sáng qua và vẫn là mức đóng cửa gần nhất khi thị trường mở lại tối thứ Hai 7/12 giờ Việt Nam. Trên thị trường hàng hóa, dầu Brent chốt tuần ở 91,63 USD/thùng, giảm 1,41% trong phiên 4/12 và khoảng 4% trong tuần — tuần giảm đầu tiên sau ba tuần — do tồn kho dầu thô Mỹ tăng 3,3 triệu thùng trong tuần kết thúc 27/11 và dự báo dư cung năm 2027, dù tấn công tàu thuyền quanh eo biển Hormuz vẫn giữ phần bù rủi ro; dầu WTI chốt ở 83,15 USD/thùng, giảm 1,43% trong phiên nhưng vẫn tăng nhẹ khoảng 0,2% trong tuần.</p></li>
+<li><div class="h">Tây Ban Nha: PP và Vox tiếp tục đàm phán kín, Quốc hội mới họp 23/12; Nga – Ukraine chưa có đột phá về trao đổi tù binh</div><p>Cuối tuần không có diễn biến mới được công bố trong đàm phán lập chính phủ Tây Ban Nha: Đảng Nhân dân (PP) và Vox tiếp tục đàm phán kín với nhóm đàm phán nhỏ sau cuộc gặp của hai lãnh đạo Feijóo – Abascal tại Madrid hôm thứ Tư, thỏa thuận chỉ công bố khi đàm phán kết thúc, PP kỳ vọng chính phủ mới nhậm chức khoảng giữa tháng 1; Quốc hội mới sẽ họp ngày 23/12 để bầu chủ tịch, sau đó Quốc vương Felipe VI đề cử ứng viên thủ tướng — ứng viên cần 176 phiếu ở vòng đầu. Cùng lúc, tranh cãi Nga – Ukraine quanh danh sách trao đổi tù binh 1.175 đổi 1.175 vẫn chưa ngã ngũ và chưa có ngày nào được ấn định cho vòng đàm phán tiếp theo hay giai đoạn đầu của đợt trao đổi mà phía Ukraine hy vọng diễn ra trước Giáng sinh.</p></li>
+</ul>
+</section>
+
+<section class="card wide">
+<h2>Fed: cuộc họp 8–9/12 bắt đầu tuần này, thị trường định giá tăng 0,25 điểm gần như chắc chắn</h2>
+<p class="sub">Quyết định kèm dự báo kinh tế mới công bố rạng sáng 10/12 giờ Việt Nam; CPI tháng 11 công bố ngay ngày hôm sau.</p>
+<div class="kv"><span class="k">Việc làm tháng 11 (chính thức 4/12, đã đưa tin)</span><span class="v">việc làm phi nông nghiệp −6.000 (BLS: “gần như không đổi”) so với kỳ vọng +86.000 (Dow Jones/WSJ) đến +92.000 (Newsquawk; FactSet khoảng +90.000) · tháng 10 điều chỉnh xuống +144.000 từ +165.000, tháng 9 xuống +3.000 từ +60.000 — tổng điều chỉnh hai tháng −78.000 · bình quân 2026 còn khoảng 71.000 việc làm/tháng · việc làm tư nhân +6.000, sản xuất +13.000, chính phủ −12.000, y tế +17.000</span></div>
+<div class="kv"><span class="k">Thất nghiệp và lương</span><span class="v">thất nghiệp 4,0% (kỳ vọng 4,1%; tháng 10: 4,1%), thấp nhất từ tháng 1/2025, một phần vì khoảng 178.000 người rời lực lượng lao động · tỷ lệ tham gia 61,8% (tháng 10: 61,9%) · thất nghiệp mở rộng U6: 7,5% (tháng 10: 7,9%) · lương theo giờ +0,2% theo tháng lên 38,10 USD (kỳ vọng +0,3%), +3,0% theo năm (tháng 10: +3,2%) · đơn xin trợ cấp thất nghiệp 181.000, thấp nhất từ tháng 5/1969</span></div>
+<div class="kv"><span class="k">Dữ liệu đầu tuần (đã có)</span><span class="v">PMI dịch vụ ISM tháng 11: 55,8 (kỳ vọng 54,5), đơn hàng mới 61,9 cao nhất từ tháng 12/2021, việc làm 48,9 · ADP việc làm tư nhân tháng 11: +76.000 (kỳ vọng khoảng +80.000; tháng 10 điều chỉnh xuống +67.000)</span></div>
+<div class="kv"><span class="k">Xác suất Fed 9/12 (các mốc chụp khác nhau)</span><span class="v">tăng 0,25 điểm quanh 91–97% tùy thời điểm chụp (CME ngày 4/12 sau báo cáo việc làm: 94,6% cho 0,25 điểm và 5,4% cho 0,50 điểm; các bảng cuối tuần khác ghi 91,5% và 95,6% cho 0,25 điểm) — bản tin ghi cả khoảng, không chốt một con số · nếu tăng 0,25 điểm, lãi suất lên 4,00–4,25% (hiện 3,75–4,00%) · Fed đang trong thời gian “im lặng” trước họp từ 28/11, không có phát biểu chính thức mới cuối tuần</span></div>
+<div class="kv"><span class="k">Đóng cửa gần nhất 4/12</span><span class="v">Dow −0,77% xuống 50.760,79 · S&amp;P 500 −1,47% xuống 7.297,07 · Nasdaq −2,37% xuống 24.186,78 · Anthropic +4,10% lên 126,00 USD, đỉnh đóng cửa thứ năm liên tiếp · thị trường mở lại tối thứ Hai 7/12 giờ Việt Nam</span></div>
+<div class="kv"><span class="k">Sắp tới</span><span class="v">quyết định Fed 8–9/12 kèm dự báo kinh tế và biểu đồ “dot plot” mới, công bố 14:00 ngày 9/12 giờ Mỹ (rạng sáng 10/12 giờ Việt Nam) · CPI tháng 11 công bố ngày 10/12, ngay sau quyết định · PCE tiếp theo ngày 23/12</span></div>
+<p class="small" style="margin-top:12px">Cách đọc: một tháng việc làm yếu chưa đủ để Fed đổi hướng khi thất nghiệp vẫn ở 4,0%, sa thải gần như không có và lạm phát vẫn trên mục tiêu 2%; điểm thị trường theo dõi tiếp là biểu đồ dự báo lãi suất và phát biểu sau quyết định, nhất là tín hiệu cho tháng 1/2027. Đây là thông tin thị trường, không phải lời khuyên đầu tư.</p>
+</section>
+
+<section class="card wide">
+<h2>Nga – Ukraine: tranh cãi danh sách 1.175 đổi 1.175 chưa ngã ngũ, chưa ấn định ngày đàm phán mới</h2>
+<p class="sub">Đàm phán Abu Dhabi đã kết thúc không đột phá; trao đổi tù binh lớn vẫn chờ chốt danh sách.</p>
+<div class="kv"><span class="k">Tranh cãi danh sách (2/12, chưa ngã ngũ)</span><span class="v">ông Medinsky (Nga) ngày 2/12: Nga sẵn sàng trao đổi 1.175 đổi 1.175, đã chuyển danh sách 1.175 tù binh Ukraine một tuần trước, phía Ukraine mới chọn 117 người và chưa gửi danh sách đáp ứng · Bộ chỉ huy điều phối tù binh của Ukraine bác bỏ cáo buộc trì hoãn, khẳng định danh sách đã gửi từ trước và đối tác quốc tế đã được thông báo đầy đủ, ưu tiên người bị thương nặng, bị giam lâu, phụ nữ và dân thường bị giam giữ trái phép</span></div>
+<div class="kv"><span class="k">Vòng tiếp theo</span><span class="v">phía Ukraine hy vọng vòng đàm phán mới diễn ra trước Giáng sinh, có thể theo định dạng bốn bên có châu Âu tham gia, và đang chờ Mỹ ấn định ngày · đợt trao đổi tù binh dự kiến thực hiện theo nhiều giai đoạn, mỗi giai đoạn vài trăm người, giai đoạn đầu hy vọng trước Giáng sinh — chưa có ngày chính thức · Điện Kremlin trước đó hy vọng vòng ba bên mới diễn ra trước cuối năm 2026; vấn đề lãnh thổ vẫn bế tắc</span></div>
+<div class="kv"><span class="k">Giao tranh</span><span class="v">Đêm 4–5/12, Nga tấn công Ukraine bằng 123 drone và 25 tên lửa hành trình cùng tên lửa đạn đạo, đánh trúng 36 địa điểm gồm nhà máy thủy điện Kaniv; số người thiệt mạng được các nguồn ghi nhận khác nhau, từ ít nhất 4–5 người theo số liệu ban đầu tới 12 người theo một số nguồn khác.</span></div>
+</section>
+
+<section class="card">
+<h2>Spotlight: Tây Ban Nha — PP và Vox đàm phán kín, Quốc hội họp 23/12 <span class="tag">Tây Ban Nha</span></h2>
+<div class="kv"><span class="k">Kết quả</span><span class="v">PP dẫn đầu, PSOE thứ hai, Vox thứ ba với 52 ghế, tăng từ 33 ghế năm 2023 · PP + Vox nắm đa số tuyệt đối tại Hạ viện 350 ghế, vượt ngưỡng 176 ghế — bản tin ghi nhận cả hai cách tính đang lưu hành: 132 ghế PP (tổng 184 ghế) theo số liệu tạm thời của Bộ Nội vụ qua RTVE và ORF, và 134 ghế PP theo Reuters ngày 3/12; số liệu chính thức cuối cùng chưa công bố</span></div>
+<div class="kv"><span class="k">Đàm phán chính phủ</span><span class="v">ông Feijóo (PP) gặp ông Abascal (Vox) sáng thứ Tư tại Madrid, thống nhất lập nhóm đàm phán nhỏ về chương trình chính sách, đàm phán bí mật tuyệt đối, chỉ công bố thỏa thuận khi kết thúc (Reuters) · PP kỳ vọng chính phủ nhậm chức khoảng 15–20/1 sau ít nhất sáu tuần đàm phán · chưa rõ Vox vào chính phủ hay ủng hộ từ bên ngoài; ưu tiên của Vox gồm ưu tiên quốc gia, cắt giảm quy định, chính sách hồi hương và giảm thuế · cuối tuần không có thỏa thuận nào được công bố</span></div>
+<div class="kv"><span class="k">Ông Sánchez (đã có 30/11)</span><span class="v">từ chức lãnh đạo đảng Xã hội (PSOE) ngày 30/11, không nhận ghế nghị sĩ để đảng “làm mới”, tiếp tục làm thủ tướng lâm thời đến khi chính phủ mới nhậm chức · ông đã cầm quyền từ năm 2018</span></div>
+<div class="kv"><span class="k">Đường tới chính phủ</span><span class="v">Quốc hội mới họp ngày 23/12 để bầu chủ tịch; Quốc vương Felipe VI sau đó đề cử ứng viên thủ tướng (thường là lãnh đạo đảng nhiều ghế nhất) · ứng viên cần 176 phiếu ở vòng đầu, hoặc đa số đơn giản ở vòng hai sau đó</span></div>
+</section>
+
+<section class="card">
+<h2>Crypto &amp; tâm lý thị trường <span class="tag">Sáng 6/12</span></h2>
+<div class="kv"><span class="k">BTC cuối tuần</span><span class="v">ngày thứ Bảy 5/12 có lúc rơi về quanh 40.900 USD (thấp ngày theo Finnhub/Binance: 40.833 USD; Reuters ghi 41.400 USD lúc 13:05 GMT ngày 5/12, giảm 13,8% so với 24 giờ trước) · sáng nay quanh 43.168 USD lúc 00:10 UTC (Finnhub/Binance, giảm khoảng 3,7% so với mức mở ngày 44.840 USD) — các mốc cắt giờ khác nhau, bản tin ghi rõ từng mốc · giảm khoảng 25% trong tuần, sau khi lần lượt thủng 50.000 USD ngày 4/12 (lần đầu từ tháng 8/2024) và 45.000 USD rạng sáng 5/12 · giảm hơn 60% so với đỉnh trên 126.000 USD tháng 10/2025; chỉ số Sợ hãi &amp; Tham lam ở mức 4, thấp nhất trong hơn ba năm (số liệu đã có)</span></div>
+<div class="kv"><span class="k">Cảnh báo mã hóa (đã có)</span><span class="v">NSA cùng CISA và Văn phòng Giám đốc An ninh mạng Quốc gia ngày thứ Tư: các công ty AI đã tiết lộ những phát hiện ảnh hưởng đến một số hệ thống mã hóa đang dùng, nhưng chưa phải mối đe dọa tức thì và trên diện rộng · các hãng công nghệ lớn ra tuyên bố chung ủng hộ chuyển nhanh sang chuẩn mã hóa hậu lượng tử · chưa có bằng chứng công khai nào cho thấy mã hóa của Bitcoin đã bị phá vỡ</span></div>
+<div class="kv"><span class="k">ETF (phiên 4/12, đã hoàn tất)</span><span class="v">ETF Bitcoin giao ngay tại Mỹ rút ròng 535,7 triệu USD trong phiên 4/12 (Farside, hàng đã hoàn tất), trong đó riêng IBIT của BlackRock rút 528,4 triệu USD, FBTC của Fidelity đứng yên, BITB rút 10,5 triệu USD, GBTC rút 11,3 triệu USD · hai phiên 3–4/12 rút tổng cộng khoảng 1,25 tỷ USD (phiên 3/12 rút 715,6 triệu USD, lớn nhất từ 27/5) · cả tuần 30/11–4/12 rút khoảng 1,80 tỷ USD, chỉ phiên 2/12 ghi nhận dòng tiền vào 190,2 triệu USD</span></div>
+<div class="kv"><span class="k">Thanh lý và tâm lý</span><span class="v">lỗ thực tế của nhà đầu tư nắm giữ Bitcoin trong phiên 3/12 đạt khoảng 4 tỷ USD — mức kỷ lục một ngày theo Glassnode (đã có) · biến động hàm ý quyền chọn Bitcoin (DVOL) vọt lên 95,6, cao nhất từ đợt sụp đổ FTX tháng 11/2022 (đã có)</span></div>
+<div class="kv"><span class="k">Strategy</span><span class="v">nắm 851.305 BTC, giá vốn trung bình 75.446 USD — vùng giá 41.000–43.000 USD cuối tuần thấp hơn khoảng 43–46% so với giá vốn (tùy mốc cắt giờ) · đã rời các chỉ số MSCI sau phiên 30/11; Anthropic gia nhập chỉ số MSCI từ 1/12</span></div>
+<p class="small" style="margin-top:12px">Đây là thông tin thị trường, không phải lời khuyên đầu tư.</p>
+</section>
+
+<section class="card">
+<h2>Chứng khoán Mỹ — đóng cửa phiên 4/12 đỏ lửa, Nasdaq −2,37% vì lo ngại AI <span class="tag">Ảnh chụp</span></h2>
+<div class="kv"><span class="k">Dow Jones</span><span class="v">50.760,79 · −0,77% · −396,08 điểm · giảm phiên thứ hai liên tiếp sau chuỗi bảy phiên tăng</span></div>
+<div class="kv"><span class="k">S&amp;P 500</span><span class="v">7.297,07 · −1,47% · −108,91 điểm · thấp hơn đỉnh kỷ lục 7.818,93 (6/10/2026) khoảng 6,67% · tính chung tuần gần như đi ngang (−0,01%)</span></div>
+<div class="kv"><span class="k">Nasdaq</span><span class="v">24.186,78 · −2,37% · −586,24 điểm · nhóm chip bán tháo mạnh (quỹ bán dẫn SMH −6,4% trong phiên) sau tin doanh thu OpenAI chững lại; chỉ số VIX vọt lên quanh 21,7 (+khoảng 17%)</span></div>
+<div class="kv"><span class="k">Anthropic (ANT)</span><span class="v">126,00 USD · +4,10% phiên 4/12, đỉnh đóng cửa thứ năm liên tiếp (có lúc lùi về 111,52 USD đầu phiên) · cao hơn khoảng 52% so với giá IPO 83 USD · gia nhập Nasdaq-100 trước giờ mở cửa 21/12; vốn hóa khoảng 1,7 nghìn tỷ USD, vượt Tesla (khoảng 1,62 nghìn tỷ USD) theo Stocktwits</span></div>
+<div class="kv"><span class="k">Nvidia (NVDA)</span><span class="v">138,81 USD · −7,81% phiên 4/12 (Finnhub; bảng theo dõi khác ghi 138,63 USD, −7,93%) · giảm trước tin công ty có thể chậm nộp báo cáo quý 10-Q (Nvidia chưa xác nhận) và lo ngại nhu cầu chip từ OpenAI</span></div>
+<div class="kv"><span class="k">Dữ liệu cuối tuần</span><span class="v">việc làm tháng 11: −6.000 (kỳ vọng +86.000 đến +92.000), thất nghiệp 4,0%, lương +0,2% theo tháng · lợi suất trái phiếu 10 năm quanh 5,00% · vàng quanh 3.782–3.795 USD/oz, bạc quanh 46,24–46,35 USD/oz · dầu Brent chốt tuần 91,63 USD/thùng (−1,41% phiên 4/12, khoảng −4% trong tuần), WTI 83,15 USD/thùng (−1,43% trong phiên, +khoảng 0,2% trong tuần), chịu áp lực từ tồn kho Mỹ tăng 3,3 triệu thùng và dự báo dư cung 2027, trong lúc tấn công tàu thuyền quanh eo biển Hormuz vẫn giữ phần bù rủi ro (lưu lượng qua Hormuz khoảng 53% mức trước chiến tranh theo Kpler)</span></div>
+</section>
+
+<section class="card">
+<h2>Chứng khoán Việt Nam — phiên 4/12 hồi phục lên 1.659,55, CPI tháng 11 giảm 1,41% <span class="tag">VN-Index</span></h2>
+<div class="kv"><span class="k">VN-Index</span><span class="v">1.659,55 · +9,81 điểm (+0,59%) phiên 4/12 · mở cửa 1.653,58 điểm, lùi về thấp nhất 1.644,07 điểm đầu phiên chiều rồi hồi phục đóng cửa gần đỉnh ngày 1.661,84 điểm · thanh khoản gần 654 triệu cổ phiếu, khoảng 13.587,7 tỷ đồng · khối ngoại quay lại mua ròng · tính chung tuần +5,65 điểm (+0,34%), chấm dứt chuỗi hai tuần giảm · thị trường nghỉ cuối tuần, mở lại thứ Hai 7/12</span></div>
+<div class="kv"><span class="k">VN30 / HNX / UPCoM</span><span class="v">HNX-Index 225,67 · +0,83 điểm (+0,37%) · UPCoM-Index 120,43 · +0,09 điểm (+0,07%) · riêng phiên 4/12 có 118,4 triệu cổ phiếu MSB sang tay qua thỏa thuận, trị giá gần 1.926 tỷ đồng (Tuổi Trẻ)</span></div>
+<div class="kv"><span class="k">CPI tháng 11 (chính thức 3/12)</span><span class="v">CPI tháng 11 giảm 1,41% so với tháng trước, tăng 3,14% so với cùng kỳ, tăng 2,94% so với tháng 12/2025; bình quân 11 tháng tăng 4,44% (Cục Thống kê) · lạm phát cơ bản tháng 11 giảm 0,11% theo tháng, tăng 3,68% theo năm, bình quân 11 tháng tăng 4,19% · giao thông giảm 10,51% theo tháng, đóng góp −1,05 điểm phần trăm; xăng giảm 21,5%, dầu diesel giảm 5,7% · con số cả năm 2026 vẫn là ước tính chờ CPI tháng 12 (công bố đầu tháng 1/2027): nếu CPI tháng 12 tăng 3,9–4,4% so với cùng kỳ thì cả năm quanh 4,40–4,44%</span></div>
+<div class="kv"><span class="k">Vàng sáng 6/12</span><span class="v">vàng miếng SJC 134,0–138,0 triệu đồng/lượng (mua–bán), tăng 2,5 triệu đồng/lượng ở cả hai chiều so với sáng 5/12 (bảng giá SJC 5:00 ngày 6/12) · vàng nhẫn SJC 133,8–137,8 triệu đồng/lượng, cũng tăng 2,5 triệu đồng/lượng · vàng thế giới quanh 3.782–3.795 USD/oz ngày 5/12 (các bảng cắt giờ khác nhau); chênh lệch giá SJC bán ra so với thế giới quy đổi khoảng 17,8 triệu đồng/lượng theo bảng quy đổi sáng nay</span></div>
+</section>
+
+<section class="card">
+<h2>Tuần này nhìn trước</h2>
+<p class="sub">Năm mốc đáng ghim lịch.</p>
+<ul class="ahead">
+<li><span class="when">Hôm nay 6/12</span><div class="what">TP.HCM: ngày thi đấu chính của marathon quốc tế, cấm đường trung tâm đến 13h<span>Các cự ly marathon, bán marathon và 10 km xuất phát rạng sáng nay tại Thảo Cầm Viên, về đích tại công viên bờ sông Sài Gòn, với gần 25.000 vận động viên từ 69 quốc gia và vùng lãnh thổ; đường Lê Duẩn và Nguyễn Bỉnh Khiêm cấm toàn bộ phương tiện đến 13h hôm nay, làn xe máy đường Võ Văn Kiệt tạm ngưng từ 3h15. Tuần lễ du lịch TP.HCM tiếp tục đến 12/12 — chi tiết ở trang Thời sự.</span></div></li>
+<li><span class="when">8–9/12</span><div class="what">Fed quyết định lãi suất kèm dự báo kinh tế mới<span>Quyết định dự kiến đưa lãi suất lên 4,00–4,25% nếu tăng 0,25 điểm như thị trường định giá phần lớn (các mốc chụp FedWatch cuối tuần ghi nhận 91–97% cho 0,25 điểm tùy thời điểm, phần còn lại chủ yếu cho 0,50 điểm), công bố rạng sáng 10/12 giờ Việt Nam kèm biểu đồ dự báo “dot plot”. CPI tháng 11 công bố ngày 10/12, ngay sau quyết định một ngày; PCE tiếp theo ngày 23/12.</span></div></li>
+<li><span class="when">Tuần tới</span><div class="what">Báo cáo tháng của IEA và OPEC về dầu mỏ<span>Hai báo cáo tháng sẽ cho đánh giá mới về nhu cầu, nguồn cung và sản lượng, trong bối cảnh thị trường cân nhắc dự báo dư cung năm 2027 với rủi ro quanh eo biển Hormuz. OPEC+ đã hoãn chốt khung sản lượng 2027; trao đổi về mức cơ sở năng lực dự kiến kết thúc cuối tháng 3/2027 và quyết định chính thức dời đến 6/6/2027 hoặc sớm hơn nếu thị trường cho phép.</span></div></li>
+<li><span class="when">23/12</span><div class="what">Quốc hội Tây Ban Nha họp, bầu chủ tịch; Quốc vương đề cử thủ tướng<span>PP và Vox đang đàm phán kín với nhóm đàm phán nhỏ và mục tiêu chính phủ nhậm chức khoảng 15–20/1 sau ít nhất sáu tuần đàm phán. Quốc hội mới họp ngày 23/12 để bầu chủ tịch, rồi Quốc vương Felipe VI đề cử ứng viên thủ tướng; ứng viên cần 176 phiếu ở vòng đầu.</span></div></li>
+<li><span class="when">Trước Giáng sinh?</span><div class="what">Nga – Ukraine: trao đổi tù binh theo giai đoạn, vòng đàm phán bốn bên?<span>Phía Ukraine hy vọng giai đoạn đầu của đợt trao đổi tù binh lớn diễn ra trước Giáng sinh và một vòng đàm phán bốn bên có châu Âu tham gia cũng trước Giáng sinh, nhưng chưa có ngày nào được ấn định; tranh cãi quanh danh sách 1.175 đổi 1.175 vẫn chưa ngã ngũ.</span></div></li>
+</ul>
+</section>
+
+<section class="card wide">
+<h2>Tin hôm qua <span class="tag">Lưu trữ theo ngày</span></h2>
+<p class="sub">Các bản tin đã đăng — đọc lại nguyên vẹn, không chỉnh sửa.</p>
+<ul class="news" id="archive-list">
+<li><div class="h"><a href="/2026-12-05.html" style="color:var(--ink)">Thứ Bảy 5/12/2026</a></div><p>Việc làm Mỹ tháng 11 giảm 6.000, thất nghiệp 4,0%, Fed vẫn gần như chắc chắn tăng lãi suất 9/12 · Bitcoin thủng 50.000 USD lần đầu từ tháng 8/2024 về quanh 45.000–46.000 USD, ETF rút 715,6 triệu USD · VN-Index hồi phục lên 1.659,55, chấm dứt chuỗi hai tuần giảm.</p></li>
+<li><div class="h"><a href="/2026-12-04.html" style="color:var(--ink)">Thứ Sáu 4/12/2026</a></div><p>Bitcoin lao dốc về 51.956 USD sau cảnh báo mã hóa của NSA · Phố Wall trái chiều với Dow đứt chuỗi bảy phiên tăng trong lúc Anthropic lập đỉnh 121,04 USD · CPI Việt Nam tháng 11 giảm 1,41%, bình quân 11 tháng tăng 4,44%.</p></li>
+<li><div class="h"><a href="/2026-12-03.html" style="color:var(--ink)">Thứ Năm 3/12/2026</a></div><p>Phố Wall trái chiều: Dow tăng phiên thứ bảy liên tiếp lên 51.257 điểm, Nasdaq giảm 0,45% · Bitcoin quanh 59.215 USD, ETF rút tiền phiên thứ mười liên tiếp · Nga – Ukraine tranh cãi quanh danh sách trao đổi 1.175 đổi 1.175.</p></li>
+<li><div class="h"><a href="/2026-12-02.html" style="color:var(--ink)">Thứ Tư 2/12/2026</a></div><p>Phố Wall mở tháng 12 trong sắc xanh phiên thứ ba liên tiếp, Nasdaq +1,31%, Anthropic lập đỉnh 110,76 USD · Bitcoin bật trên 61.000 USD trong phiên 1/12, ETF chốt tháng 11 rút kỷ lục 6,2 tỷ USD · Cyber Monday chốt kỷ lục 15,6 tỷ USD.</p></li>
+<li><div class="h"><a href="/2026-12-01.html" style="color:var(--ink)">Thứ Ba 1/12/2026</a></div><p>Phố Wall đóng cửa tháng 11 trong sắc xanh, Anthropic vọt 15,86% lên 106,45 USD · Bitcoin đóng nến tháng 11 quanh 59.379 USD, giảm khoảng 23–24% · Ông Sánchez từ chức lãnh đạo PSOE sau thất bại bầu cử.</p></li>
+<li><div class="h"><a href="/2026-11-30.html" style="color:var(--ink)">Thứ Hai 30/11/2026</a></div><p>OPEC+ hoãn chốt khung sản lượng 2027 đến 6/6/2027 · Bitcoin quanh 59.943 USD, tháng 11 giảm khoảng 23–24% · Tây Ban Nha bầu cử: đảng Nhân dân thắng, ông Sánchez nhận thua sau 8 năm.</p></li>
+<li><div class="h"><a href="/2026-11-29.html" style="color:var(--ink)">Chủ Nhật 29/11/2026</a></div><p>Black Friday trực tuyến Mỹ đạt 13,1 tỷ USD, vượt dự báo · Bitcoin quanh 59.236 USD, ETF rút kỷ lục 5,78 tỷ USD trong tháng 11 · Tối 29/11 OPEC+ họp chốt khung sản lượng 2027.</p></li>
+<li><div class="h"><a href="/2026-11-28.html" style="color:var(--ink)">Thứ Bảy 28/11/2026</a></div><p>Thủ tướng: đàm phán thuế cơ bản hoàn tất, mức áp dụng thấp hơn nhiều mức tối đa 35% · Phố Wall tăng mạnh phiên Black Friday · Bitcoin thủng 59.000 USD trong đêm.</p></li>
+
+<li><div class="h"><a href="/2026-11-27.html" style="color:var(--ink)">Thứ Sáu 27/11/2026</a></div><p>Đính chính thuế Mỹ với Việt Nam tối đa 35% · VN-Index rơi 57,77 điểm phiên 26/11 · Cống ngăn triều chỉ mở tham quan 27–28/11 cho người đã đăng ký.</p></li>
+
+<li><div class="h"><a href="/2026-11-26.html" style="color:var(--ink)">Thứ Năm 26/11/2026</a></div><p>PCE lõi 3,3%, GDP 4,3%: Phố Wall chao đảo rồi gỡ lại · Bitcoin lấy lại mốc 60.000 USD · 6 cống ngăn triều TP.HCM vận hành liên hoàn.</p></li>
+
+<li><div class="h"><a href="/2026-11-25.html" style="color:var(--ink)">Thứ Tư 25/11/2026</a></div><p>Dow vượt 50.000 điểm lần đầu, Nasdaq −1,48% · Bitcoin thủng 60.000 USD · Trưa 25/11: 6 cống ngăn triều TP.HCM vận hành liên hoàn.</p></li>
+<li><div class="h"><a href="/2026-11-24.html" style="color:var(--ink)">Thứ Ba 24/11/2026</a></div><p>Jensen Huang trở lại làm CEO Nvidia · Phố Wall tăng mạnh nhất từ tháng 4/2025 · Tối 24/11: pháo hoa Ngày Văn hóa Việt Nam.</p></li>
+<li><div class="h"><a href="/2026-11-23.html" style="color:var(--ink)">Thứ Hai 23/11/2026</a></div><p>Jensen Huang trở lại làm CEO Nvidia · Chứng khoán Mỹ tăng mạnh nhất từ tháng 4/2025 · VN-Index hồi lên 1.697,14 điểm.</p></li>
+<li><div class="h"><a href="/2026-11-22.html" style="color:var(--ink)">Chủ Nhật 22/11/2026</a></div><p>Bitcoin quét về 55.130 USD rồi hồi trên 60.000 USD · Ông Trump giục đưa Jensen Huang trở lại · Quốc hội bế mạc với 38 luật được thông qua.</p></li>
+<li><div class="h"><a href="/2026-11-21.html" style="color:var(--ink)">Thứ Bảy 21/11/2026</a></div><p>Bán tháo AI: Nasdaq −5,28%, S&amp;P 500 và Dow vào vùng điều chỉnh · Nvidia −14% sau tin SEC điều tra kế toán · Bitcoin thủng 60.000 USD.</p></li>
+<li><div class="h"><a href="/2026-11-20.html" style="color:var(--ink)">Thứ Sáu 20/11/2026</a></div><p>Tuyên bố hòa bình ở Thâm Quyến · Anthropic đóng cửa ngày đầu 97,17 USD · Chứng khoán Mỹ giảm phiên thứ sáu liên tiếp.</p></li>
+<li><div class="h"><a href="/2026-11-19.html" style="color:var(--ink)">Thứ Năm 19/11/2026</a></div><p>Gặp ba bên Trump – Putin – Tập ở Thâm Quyến · Biên bản FOMC diều hâu · Anthropic chốt giá IPO 83 USD, lên sàn Nasdaq.</p></li>
+<li><div class="h"><a href="/2026-11-18.html" style="color:var(--ink)">Thứ Tư 18/11/2026</a></div><p>Nvidia vượt kỳ vọng lớn: doanh thu 115,8 tỷ USD · Chứng khoán Mỹ giảm phiên thứ tư liên tiếp · Trump đến Manila, họp Quad.</p></li>
+<li><div class="h"><a href="/2026-11-17.html" style="color:var(--ink)">Thứ Ba 17/11/2026</a></div><p>Nasdaq vào vùng điều chỉnh trước giờ Nvidia báo cáo · Ukraine tấn công drone lớn nhất từ đầu chiến tranh · Trump lên đường đi Manila.</p></li>
+<li><div class="h"><a href="/2026-11-16.html" style="color:var(--ink)">Thứ Hai 16/11/2026</a></div><p>Bitcoin thủng 62.000 USD rồi hồi về ~65.000 USD · FAA hơn 17.000 chuyến hủy · Trump – Putin – Tập gặp ba bên 19/11 · SpaceX bắt được Starship từ quỹ đạo.</p></li>
+<li><div class="h"><a href="/2026-11-15.html" style="color:var(--ink)">Chủ Nhật 15/11/2026</a></div><p>Bitcoin thủng 65.000 USD · FAA dỡ lệnh dừng bay · Trump – Putin – Tập gặp ba bên 19/11 · Starship lên quỹ đạo, mất tầng đẩy.</p></li>
+<li><div class="h"><a href="/2026-11-14.html" style="color:var(--ink)">Thứ Bảy 14/11/2026</a></div><p>FAA dừng bay toàn quốc vì sự cố viễn thông · Bitcoin thủng 70.000 USD · Dublin: trao đổi tù binh lớn nhất từ đầu chiến tranh · PPI tháng 10 nhẹ hơn dự báo.</p></li>
+<li><div class="h"><a href="/2026-11-13.html" style="color:var(--ink)">Thứ Sáu 13/11/2026</a></div><p>Jensen Huang từ chức CEO Nvidia · Bitcoin thủng 72.000 USD · PPI tháng 10 nhẹ hơn dự báo · VN-Index −12,15 điểm, khối ngoại bán ròng &gt;900 tỷ.</p></li>
+<li><div class="h"><a href="/2026-11-12.html" style="color:var(--ink)">Thứ Năm 12/11/2026</a></div><p>Jensen Huang từ chức CEO Nvidia · Chứng khoán Mỹ giảm nhẹ, BTC thủng 72.000 USD · Moscow chưa thỏa hiệp về lãnh thổ · VN-Index −12,15 điểm, khối ngoại bán ròng &gt;900 tỷ.</p></li>
+<li><div class="h"><a href="/2026-11-11.html" style="color:var(--ink)">Thứ Tư 11/11/2026</a></div><p>CPI tháng 10 nóng +0,4% · Luận tội Hegseth bị chặn 211–204 · Chứng khoán Mỹ quay đầu, Nvidia −5,47% · Đàm phán Nga – Ukraine ngày 2 ở Abu Dhabi.</p></li>
+<li><div class="h"><a href="/2026-11-10.html" style="color:var(--ink)">Thứ Ba 10/11/2026</a></div><p>CPI tháng 10 tối 20:30 (kỳ vọng +0,3%) · Luận tội Hegseth bỏ phiếu thứ Tư · Chứng khoán Mỹ bật mạnh, BTC quanh 74.200 USD · Bão số 14 Fung-Wong vào Biển Đông.</p></li>
+<li><div class="h"><a href="/2026-11-09.html" style="color:var(--ink)">Thứ Hai 9/11/2026</a></div><p>Stephen Miller nhậm chức Chánh văn phòng · Hạ viện trở lại, Massie ép bỏ phiếu luận tội Hegseth · CPI tháng 10 chờ công bố tối 10/11 · Siêu bão Fung-Wong đổ bộ Philippines.</p></li>
+<li><div class="h"><a href="/2026-11-08.html" style="color:var(--ink)">Chủ Nhật 8/11/2026</a></div><p>Berkshire Hathaway quý 3: doanh thu vượt kỳ vọng · Stephen Miller nhậm chức Chánh văn phòng 9/11 · Mưa lũ sau bão Kalmaegi, thiệt hại tăng.</p></li>
+<li><div class="h"><a href="/2026-11-07.html" style="color:var(--ink)">Thứ Bảy 7/11/2026</a></div><p>Mỹ – Iran: đã có đòn đánh, vẫn đang đối thoại · Berkshire Hathaway trước giờ công bố quý 3 · Bão Kalmaegi đổ bộ Gia Lai – Đắk Lắk.</p></li>
+</ul>
+<nav class="pager" id="archive-pager" aria-label="Trang lưu trữ">
+<button type="button" id="archive-prev">← Trước</button>
+<span id="archive-pageinfo">Trang 1</span>
+<button type="button" id="archive-next">Sau →</button>
+</nav>
+</section>
+
+</div>
+</main>
+<p class="bottom-note">Giá Bitcoin, S&amp;P 500, Nasdaq, Dow Jones, vàng và bạc tự cập nhật khi có mạng — kèm tổng hợp tin sáng Chủ Nhật 6/12: tuần quyết định của Fed bắt đầu với thị trường định giá gần như chắc chắn tăng lãi suất 0,25 điểm ngày 9/12; Bitcoin cuối tuần từng rơi về quanh 40.900 USD, sáng nay quanh 43.200 USD; và vàng SJC tăng 2,5 triệu đồng/lượng lên 134–138 triệu đồng/lượng.</p>
+<footer>Tổng hợp tin — phần tin tổng hợp đến sáng Chủ Nhật 6/12/2026 (giờ Việt Nam). Giá live lấy trực tiếp từ Binance (BTC) và Stooq/Yahoo Finance (chỉ số Mỹ, miễn phí nên có thể trễ ~15 phút) ngay trong trình duyệt của người xem.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+try{var dl=$("dateline-link");if(dl)dl.textContent=new Date().toLocaleDateString("vi-VN",{weekday:"long",day:"numeric",month:"numeric",year:"numeric"});}catch(e){}
+function fmt(n,d){return Number(n).toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtPct(p){var s=(p>=0?"+":"−")+fmt(Math.abs(p),2)+"%";return s;}
+function nowStr(){return new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+function fetchT(url,ms){var c=new AbortController();var t=setTimeout(function(){c.abort();},ms||9000);return fetch(url,{signal:c.signal,cache:"no-store"}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error("HTTP "+r.status);return r;}).catch(function(e){clearTimeout(t);throw e;});}
+function fetchJson(url,ms){return fetchT(url,ms).then(function(r){return r.json();});}
+function fetchText(url,ms){return fetchT(url,ms).then(function(r){return r.text();});}
+function proxied(url){return [url,"https://api.allorigins.win/raw?url="+encodeURIComponent(url),"https://corsproxy.io/?url="+encodeURIComponent(url)];}
+function tryUrls(urls,reader){var p=Promise.reject(new Error("start"));urls.forEach(function(u){p=p.catch(function(){return reader(u);});});return p;}
+function setCard(id,priceHtml,chgPct,metaHtml){
+ var card=$(id);if(!card)return;
+ card.querySelector('[data-field="price"]').textContent=priceHtml;
+ var chg=card.querySelector('[data-field="chg"]');
+ if(chgPct===null){chg.textContent="—";chg.className="chg";}
+ else{chg.textContent=fmtPct(chgPct);chg.className="chg "+(chgPct>=0?"up":"down");}
+ card.querySelector('[data-field="meta"]').innerHTML=metaHtml;
+}
+var state={btc:false,idx:0,idxTotal:3};
+function status(){
+ var dot=$("livedot"),txt=$("livestatus");
+ if(state.btc&&state.idx===state.idxTotal){dot.className="dot";txt.textContent="Đang live — giá tự cập nhật";}
+ else if(state.btc||state.idx>0){dot.className="dot";txt.textContent="Live một phần ("+(state.btc?1:0)+"/1 crypto · "+state.idx+"/"+state.idxTotal+" chỉ số Mỹ)";}
+ else{dot.className="dot err";txt.textContent="Chưa lấy được giá live — đang hiện ảnh chụp đóng cửa 4/12";}
+ $("lastupdate").textContent="Lần cập nhật giá: "+nowStr()+" (giờ của bạn)";
+}
+
+function loadBTC(){
+ var urls=["https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT","https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT","https://api1.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT"];
+ return tryUrls(urls,function(u){return fetchJson(u);}).then(function(d){
+  var price=parseFloat(d.lastPrice),pct=parseFloat(d.priceChangePercent);
+  if(!isFinite(price))throw new Error("bad data");
+  state.btc=true;
+  setCard("card-btc",fmt(price,0)+" USD",pct,
+   "Cao 24h: "+fmt(d.highPrice,0)+" · Thấp 24h: "+fmt(d.lowPrice,0)+" USD<br>Nguồn: Binance (thời gian thực) · Cập nhật: "+nowStr());
+ }).catch(function(){
+  return fetchJson("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true").then(function(d){
+   var b=d.bitcoin;if(!b)throw new Error("bad data");state.btc=true;
+   setCard("card-btc",fmt(b.usd,0)+" USD",b.usd_24h_change,
+    "Nguồn dự phòng: CoinGecko · Cập nhật: "+nowStr());
+  }).catch(function(){state.btc=false;});
+ });
+}
+function parseYahoo(j,label){
+ var r=j&&j.chart&&j.chart.result&&j.chart.result[0];if(!r||!r.meta)throw new Error("bad yahoo");
+ var m=r.meta,price=m.regularMarketPrice,prev=m.chartPreviousClose||m.previousClose;
+ if(!isFinite(price))throw new Error("bad price");
+ var pct=prev?((price-prev)/prev*100):null;
+ var t=m.regularMarketTime?new Date(m.regularMarketTime*1000).toLocaleString("vi-VN"):"—";
+ return {price:price,pct:pct,meta:"Sàn: "+(m.exchangeName||"Mỹ")+" · Giờ dữ liệu: "+t+"<br>Nguồn: Yahoo Finance qua "+label+" (miễn phí, có thể trễ ~15 phút) · Cập nhật: "+nowStr()};
+}
+function loadYahoo(sym,label){
+ var base="https://query2.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+"?interval=1m&range=1d";
+ var urls=[base,"https://api.allorigins.win/raw?url="+encodeURIComponent(base),"https://corsproxy.io/?url="+encodeURIComponent(base)];
+ var names=["Yahoo trực tiếp","proxy (AllOrigins)","proxy (corsproxy.io)"];
+ var p=Promise.reject(new Error("start"));
+ urls.forEach(function(u,i){p=p.catch(function(){return fetchJson(u).then(function(j){return parseYahoo(j,names[i]);});});});
+ return p;
+}
+function parseStooq(text,symLabel){
+ var lines=text.trim().split(/\r?\n/);if(lines.length<2)throw new Error("bad csv");
+ var h=lines[0].split(","),row=lines[1].split(",");
+ var o={};h.forEach(function(k,i){o[k.trim()]=row[i];});
+ var close=parseFloat(o.Close),open=parseFloat(o.Open);
+ if(!isFinite(close)||o.Close==="N/D")throw new Error("no data");
+ var pct=isFinite(open)&&open!==0?((close-open)/open*100):null;
+ return {price:close,pct:pct,meta:"Cao ngày: "+o.High+" · Thấp ngày: "+o.Low+" · "+(o.Date||"")+" "+(o.Time||"")+"<br>Nguồn: Stooq ("+symLabel+", % thay đổi tính so với giá mở cửa) · Cập nhật: "+nowStr()};
+}
+function loadStooq(sym){
+ var base="https://stooq.com/q/l/?s="+encodeURIComponent(sym)+"&f=sd2t2ohlcv&h&e=csv";
+ return tryUrls(proxied(base),function(u){return fetchText(u);}).then(function(t){return parseStooq(t,sym);});
+}
+
+function loadIndex(cfg){
+ var attempts=[
+  function(){return loadYahoo(cfg.yahoo,cfg.name);},
+  function(){return loadStooq(cfg.stooq);},
+  function(){return loadYahoo(cfg.etf,cfg.name+" qua ETF "+cfg.etf);},
+  function(){return loadStooq(cfg.etf.toLowerCase()+".us");}
+ ];
+ var p=Promise.reject(new Error("start"));
+ attempts.forEach(function(fn){p=p.catch(fn);});
+ return p.then(function(res){
+  state.idx++;
+  var note=(res.meta.indexOf(cfg.etf)>=0||res.meta.indexOf("ETF")>=0)?" (qua ETF "+cfg.etf+")":"";
+  setCard(cfg.id,fmt(res.price,2),res.pct,res.meta+note);
+ }).catch(function(){/* giữ nguyên ảnh chụp đóng cửa 4/12 đã ghi sẵn trong thẻ */});
+}
+var INDICES=[
+ {id:"card-spx",name:"S&P 500",yahoo:"^GSPC",stooq:"^spx",etf:"SPY"},
+ {id:"card-nasdaq",name:"Nasdaq",yahoo:"^IXIC",stooq:"^ndq",etf:"QQQ"},
+ {id:"card-dow",name:"Dow Jones",yahoo:"^DJI",stooq:"^dji",etf:"DIA"}
+];
+var METALS=[
+ {id:"card-gold",name:"Vàng",yahoo:"GC=F",stooq:"xauusd"},
+ {id:"card-silver",name:"Bạc",yahoo:"SI=F",stooq:"xagusd"}
+];
+function loadMetal(cfg){
+ var attempts=[
+  function(){return loadStooq(cfg.stooq);},
+  function(){return loadYahoo(cfg.yahoo,cfg.name);}
+ ];
+ var p=Promise.reject(new Error("start"));
+ attempts.forEach(function(fn){p=p.catch(fn);});
+ return p.then(function(res){
+  state.idx++;
+  setCard(cfg.id,fmt(res.price,2),res.pct,res.meta);
+ }).catch(function(){/* giữ nguyên ảnh chụp đóng cửa 4/12 đã ghi sẵn trong thẻ */});
+}
+function refreshMetals(){return Promise.all(METALS.map(loadMetal)).then(status).catch(status);}
+function refreshBTC(){return loadBTC().then(status).catch(status);}
+function refreshIndices(){state.idx=0;return Promise.all(INDICES.map(loadIndex)).then(status).catch(status);}
+function refreshAll(){return Promise.all([refreshBTC(),refreshIndices(),refreshMetals()]);}
+var BTC_MS=20000,nextAt=Date.now()+BTC_MS;
+$("refreshbtn").addEventListener("click",function(){refreshAll();nextAt=Date.now()+BTC_MS;});
+refreshAll();
+setInterval(function(){refreshBTC();nextAt=Date.now()+BTC_MS;},BTC_MS);
+setInterval(refreshIndices,60000);
+setInterval(refreshMetals,60000);
+setInterval(function(){
+ var s=Math.max(0,Math.round((nextAt-Date.now())/1000));
+ $("nextupdate").textContent="Tự làm mới sau: "+s+" giây";
+},1000);
+})();
+/* Nut len dau trang: hien khi cuon xuong qua 300px */
+function toTopInit(){
+var toTopBtn=document.getElementById("toTopBtn");
+if(!toTopBtn)return;
+function toTopShow(){toTopBtn.style.display=(window.scrollY>300)?"flex":"none";}
+window.addEventListener("scroll",toTopShow,{passive:true});
+toTopShow();
+}
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",toTopInit);}else{toTopInit();}
+</script>
+<script>
+(function(){
+var list=document.getElementById("archive-list");
+if(!list) return;
+var items=list.querySelectorAll("li");
+var per=3, page=0, pages=Math.max(1,Math.ceil(items.length/per));
+var prev=document.getElementById("archive-prev"),
+    next=document.getElementById("archive-next"),
+    info=document.getElementById("archive-pageinfo"),
+    pager=document.getElementById("archive-pager");
+function show(n){
+  page=Math.max(0,Math.min(n,pages-1));
+  items.forEach(function(li,i){li.style.display=(i>=page*per && i<(page+1)*per)?"":"none";});
+  if(info) info.textContent="Trang "+(page+1)+" / "+pages;
+  if(prev) prev.disabled=(page===0);
+  if(next) next.disabled=(page===pages-1);
+  if(pager) pager.style.display=(pages<=1)?"none":"flex";
+}
+if(prev) prev.addEventListener("click",function(){show(page-1);});
+if(next) next.addEventListener("click",function(){show(page+1);});
+show(0);
+})();
+</script>
+<button id="toTopBtn" type="button" title="Lên đầu trang" aria-label="Lên đầu trang" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display:none;position:fixed;right:16px;bottom:16px;width:48px;height:48px;border:1px solid #d8d8d8;border-radius:12px;background:#ffffff;box-shadow:0 2px 12px rgba(0,0,0,.2);color:#333;font-size:24px;line-height:1;cursor:pointer;z-index:9999;align-items:center;justify-content:center">↑</button>
+</body>
+</html>
